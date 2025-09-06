@@ -72,6 +72,8 @@ python automation/simple_test.py
 | **Information Disclosure** | Server fingerprinting, Error messages | ✅ Fully Automated | Low Risk |
 
 ### 📈 Professional Reporting
+<img width="1439" height="897" alt="SECURITY-testing-portfolio" src="https://github.com/user-attachments/assets/1b5a1808-487a-4bf2-bd2a-8c3a98fd3082" />
+<img width="1439" height="896" alt="security-report2" src="https://github.com/user-attachments/assets/c39254f2-cd94-430f-b18d-0991a11d9631" />
 
 #### 🌐 HTML Executive Reports
 - **Executive Summary**: High-level risk assessment and recommendations

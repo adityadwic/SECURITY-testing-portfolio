@@ -1,0 +1,55 @@
+# Security Testing Portfolio - Python Dependencies
+# ================================================
+
+# Core HTTP and API Testing
+requests==2.31.0
+urllib3==2.0.4
+
+# OWASP ZAP Integration  
+python-owasp-zap-v2.4==0.0.21
+
+# Web Application Testing
+flask==2.3.3
+selenium==4.15.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+
+# Security Analysis Tools
+sqlparse==0.4.4
+pycryptodome==3.19.0
+
+# Report Generation
+jinja2==3.1.2
+matplotlib==3.8.0
+seaborn==0.12.2
+
+# Data Processing
+pandas==2.1.1
+numpy==1.25.2
+
+# Configuration Management
+python-dotenv==1.0.0
+pyyaml==6.0.1
+
+# Testing Framework
+pytest==7.4.2
+pytest-html==3.2.0
+
+# Development Tools
+black==23.9.1
+flake8==6.1.0
+mypy==1.6.1
+
+## Security Testing Tools (to be installed separately)
+# OWASP ZAP - Download from https://www.zaproxy.org/download/
+# Burp Suite - Download from https://portswigger.net/burp
+# Postman - Download from https://www.postman.com/downloads/
+
+## Optional Tools
+# SQLMap - git clone https://github.com/sqlmapproject/sqlmap.git
+# Nikto - git clone https://github.com/sullo/nikto.git
+# Nmap - Install via package manager
+
+## Browser Drivers (for Selenium)
+# ChromeDriver - Download from https://chromedriver.chromium.org/
+# GeckoDriver - Download from https://github.com/mozilla/geckodriver/releases

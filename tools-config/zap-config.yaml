@@ -1,0 +1,105 @@
+# OWASP ZAP Configuration
+# =======================
+
+# ZAP Proxy Settings
+proxy:
+  host: "127.0.0.1"
+  port: 8080
+  api_key: ""  # Set API key if required
+
+# Spider Configuration
+spider:
+  max_depth: 5
+  max_children: 100
+  exclude_patterns:
+    - ".*logout.*"
+    - ".*signout.*"
+    - ".*delete.*"
+    - ".*remove.*"
+
+# Active Scan Configuration
+active_scan:
+  policy: "Default Policy"
+  enabled_scanners:
+    # SQL Injection Scanners
+    - 40018  # SQL Injection - MySQL
+    - 40019  # SQL Injection - Hypersonic SQL
+    - 40020  # SQL Injection - Oracle
+    - 40021  # SQL Injection - PostgreSQL
+    - 40022  # SQL Injection - Generic
+    
+    # Cross-Site Scripting Scanners
+    - 40012  # Cross Site Scripting (Reflected)
+    - 40014  # Cross Site Scripting (Persistent) - Prime
+    - 40016  # Cross Site Scripting (Persistent) - Spider
+    - 40017  # Cross Site Scripting (Persistent) - Prime
+    
+    # Injection Scanners
+    - 90019  # Code Injection
+    - 90020  # Command Injection
+    - 90021  # XPath Injection
+    - 90023  # XML External Entity Attack
+    
+    # Authentication Scanners
+    - 10095  # Backup File Disclosure
+    - 10098  # Cross-Domain Misconfiguration
+    - 10109  # Insufficient Transport Layer Protection
+    - 10055  # CSP Scanner
+    - 10094  # Base64 Disclosure
+    
+    # Information Disclosure
+    - 10015  # Incomplete or No Cache-control and Pragma
+    - 10017  # Cross-Domain JavaScript Source File Inclusion
+    - 10019  # Content-Type Header Missing
+    - 10020  # Anti-clickjacking Header
+    - 10021  # X-Content-Type-Options Header Missing
+
+# Passive Scan Configuration
+passive_scan:
+  enabled: true
+  max_alerts_per_rule: 10
+
+# Authentication Configuration
+authentication:
+  # Form-based authentication
+  form_auth:
+    login_url: "/login"
+    username_field: "username"
+    password_field: "password"
+    username: "testuser"
+    password: "testpass"
+    
+  # Session management
+  session:
+    name: "JSESSIONID"
+    
+  # Logged in/out indicators
+  logged_in_regex: "Welcome|Dashboard|Profile"
+  logged_out_regex: "Login|Sign in|Authentication"
+
+# Context Configuration
+context:
+  name: "Security Testing Context"
+  include_patterns:
+    - "https://example.com/.*"
+  exclude_patterns:
+    - "https://example.com/logout"
+    - "https://example.com/static/.*"
+
+# Reporting Configuration
+reporting:
+  formats: ["html", "json", "xml"]
+  include_passed: false
+  template: "traditional-html"
+  
+# Risk Levels
+risk_levels:
+  high_risk_scanners: [40018, 40019, 40020, 40021, 40022, 90019, 90020]
+  medium_risk_scanners: [40012, 40014, 40016, 40017, 90021, 90023]
+  low_risk_scanners: [10095, 10098, 10109, 10055, 10094]
+
+# Performance Settings
+performance:
+  max_threads: 5
+  delay_in_ms: 100
+  max_requests_per_second: 10

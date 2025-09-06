@@ -1,0 +1,400 @@
+{
+  "info": {
+    "name": "API Security Testing Collection",
+    "description": "Comprehensive API security testing collection for Postman",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.com",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication Tests",
+      "item": [
+        {
+          "name": "Login - Valid Credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"testpass\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test valid login",
+                  "pm.test('Login successful', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Extract and save auth token",
+                  "pm.test('Auth token returned', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson).to.have.property('token');",
+                  "    pm.collectionVariables.set('authToken', responseJson.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - SQL Injection Test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin' OR '1'='1\",\n  \"password\": \"anything\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test SQL injection protection",
+                  "pm.test('SQL injection blocked', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('No SQL error messages', function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText).to.not.include('sql');",
+                  "    pm.expect(responseText).to.not.include('mysql');",
+                  "    pm.expect(responseText).to.not.include('ORA-');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - Brute Force Test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"wrongpass{{$randomInt}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test brute force protection",
+                  "pm.test('Brute force attempt blocked', function () {",
+                  "    // After multiple attempts, should get rate limited",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 429]);",
+                  "});",
+                  "",
+                  "pm.test('Rate limiting headers present', function () {",
+                  "    if (pm.response.code === 429) {",
+                  "        pm.expect(pm.response.headers.has('Retry-After')).to.be.true;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Input Validation Tests",
+      "item": [
+        {
+          "name": "XSS Test - Search Parameter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=<script>alert('XSS')</script>",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "<script>alert('XSS')</script>"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test XSS protection",
+                  "pm.test('XSS payload not reflected', function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText).to.not.include('<script>alert(\\'XSS\\')</script>');",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is safe', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type');",
+                  "    if (contentType && contentType.includes('html')) {",
+                  "        // If HTML response, check for XSS protection headers",
+                  "        pm.expect(pm.response.headers.has('X-XSS-Protection')).to.be.true;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SQL Injection - User ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/1' OR '1'='1",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "1' OR '1'='1"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test SQL injection in path parameter",
+                  "pm.test('SQL injection blocked', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404, 422]);",
+                  "});",
+                  "",
+                  "pm.test('No database errors exposed', function () {",
+                  "    const responseText = pm.response.text().toLowerCase();",
+                  "    pm.expect(responseText).to.not.include('sql syntax');",
+                  "    pm.expect(responseText).to.not.include('mysql_fetch');",
+                  "    pm.expect(responseText).to.not.include('ora-');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authorization Tests",
+      "item": [
+        {
+          "name": "Access Admin Without Auth",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users"]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test unauthorized access protection",
+                  "pm.test('Unauthorized access blocked', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('WWW-Authenticate header present', function () {",
+                  "    pm.expect(pm.response.headers.has('WWW-Authenticate')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Access Other User's Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/999/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "999", "profile"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test horizontal privilege escalation protection",
+                  "pm.test('Access to other user data blocked', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([403, 404]);",
+                  "});",
+                  "",
+                  "pm.test('No sensitive data leaked', function () {",
+                  "    const responseText = pm.response.text();",
+                  "    // Check that response doesn't contain sensitive patterns",
+                  "    pm.expect(responseText).to.not.match(/password|ssn|credit/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Security Headers Tests",
+      "item": [
+        {
+          "name": "Check Security Headers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test security headers",
+                  "pm.test('X-Content-Type-Options header present', function () {",
+                  "    pm.expect(pm.response.headers.has('X-Content-Type-Options')).to.be.true;",
+                  "    pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.equal('nosniff');",
+                  "});",
+                  "",
+                  "pm.test('X-Frame-Options header present', function () {",
+                  "    pm.expect(pm.response.headers.has('X-Frame-Options')).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Strict-Transport-Security header present', function () {",
+                  "    if (pm.request.url.protocol === 'https') {",
+                  "        pm.expect(pm.response.headers.has('Strict-Transport-Security')).to.be.true;",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Content-Security-Policy header present', function () {",
+                  "    pm.expect(pm.response.headers.has('Content-Security-Policy')).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('X-XSS-Protection header present', function () {",
+                  "    pm.expect(pm.response.headers.has('X-XSS-Protection')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rate Limiting Tests",
+      "item": [
+        {
+          "name": "Rate Limit Test",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/data",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "data"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test rate limiting",
+                  "pm.test('Rate limiting implemented', function () {",
+                  "    // Check for rate limit headers",
+                  "    const hasRateLimit = pm.response.headers.has('X-RateLimit-Limit') || ",
+                  "                         pm.response.headers.has('X-Rate-Limit') ||",
+                  "                         pm.response.headers.has('RateLimit-Limit');",
+                  "    ",
+                  "    if (pm.response.code === 429) {",
+                  "        pm.expect(true).to.be.true; // Rate limiting active",
+                  "    } else {",
+                  "        pm.expect(hasRateLimit).to.be.true;",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test('Rate limit headers provide info', function () {",
+                  "    if (pm.response.code === 429) {",
+                  "        const retryAfter = pm.response.headers.get('Retry-After');",
+                  "        pm.expect(retryAfter).to.not.be.undefined;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
